@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { inspectChurnWindowAt, parseChurnConfig } from '../core/churn';
 import { CANONICAL_5X100_SAMPLE, SAMPLE_PRESETS } from '../core/fixtures';
 import { exportComparisonToJson, exportComparisonToMarkdown } from '../core/report';
@@ -54,6 +54,9 @@ export function App(): React.JSX.Element {
   // Active source tab
   const [activeTab, setActiveTab] = useState<SnapshotMode>('SAMPLE_FIXTURE');
   const [guidedView, setGuidedView] = useState(true);
+  // Reset the document after the new workspace is mounted, not before the switch.
+  const useWorkspaceLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+  useWorkspaceLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [guidedView]);
 
   // Sample state
   const [selectedSampleId, setSelectedSampleId] = useState<string>(CANONICAL_5X100_SAMPLE.id);
@@ -587,13 +590,13 @@ export function App(): React.JSX.Element {
     liveId={livePresetId} onLive={handleSelectLiveCatalog} liveLoading={liveLoading} liveError={liveError} onFetch={handleFetchLiveSnapshot}
     target={replaceTargetNodeId} onTarget={setReplaceTargetNodeId} candidate={replaceNewNodeId} onCandidate={setReplaceNewNodeId}
     weight={replaceNewWeight} onWeight={setReplaceNewWeight} onRun={handleGenerateThreeOrders}
-    onAdvanced={()=>{setGuidedView(false);window.scrollTo({top:0});}} onManual={()=>{if(activeTab!=='MANUAL'&&activeSnapshot)handleCloneCurrentToManual();else setActiveTab('MANUAL');setGuidedView(false);}}
+    onAdvanced={()=>setGuidedView(false)} onManual={()=>{if(activeTab==='MANUAL')return;if(activeSnapshot)handleCloneCurrentToManual();else setActiveTab('MANUAL');}}
     onDownload={()=>handleDownloadReport('markdown')} onCopy={()=>void handleCopyReport('markdown')} copyFeedback={copyFeedback}
   />;
 
   return (
     <div className="app-shell">
-      <button type="button" className="btn advanced-return" onClick={()=>{setGuidedView(true);window.scrollTo({top:0});}}>Back to guided view</button>
+      <button type="button" className="btn advanced-return" onClick={()=>setGuidedView(true)}>Back to guided view</button>
       <header className="topbar">
         <div className="brand-block">
           <div className="brand-title-row">
