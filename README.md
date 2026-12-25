@@ -4,6 +4,8 @@
 
 L1 Doctor is a read-only simulator for comparing multi-step validator replacement plans across churn windows. It helps operators understand why a proposed order fits the modeled contract rules, is blocked, or requires additional evidence. It never connects a wallet, signs a transaction, or changes a network.
 
+**Live demo: [l1doctor.dev](https://l1doctor.dev/)**
+
 ## What it solves
 
 A validator replacement is more than two independent operations. Adding or removing weight changes the next period's churn budget, and P-Chain acknowledgements may arrive separately from EVM contract calls. L1 Doctor models these dependencies so an operator can compare entire sequences before executing anything.
