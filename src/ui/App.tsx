@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { inspectChurnWindowAt, parseChurnConfig } from '../core/churn';
 import { CANONICAL_5X100_SAMPLE, SAMPLE_PRESETS } from '../core/fixtures';
 import { exportComparisonToJson, exportComparisonToMarkdown } from '../core/report';
@@ -108,6 +108,7 @@ export function App(): React.JSX.Element {
   );
   const [manualNewValWeight, setManualNewValWeight] = useState<string>('100');
   const [manualInputError, setManualInputError] = useState<string | null>(null);
+  const manualInitialized=useRef(false);
 
   // Optional operator telemetry overrides for active snapshot validators (keyed by nodeId)
   const [confirmedHealthyNodes, setConfirmedHealthyNodes] = useState<Record<string, boolean>>({});
@@ -299,6 +300,7 @@ export function App(): React.JSX.Element {
             churnAmount: '0',
           },
     };
+    manualInitialized.current=true;
     setManualSnapshot(cloned);
     setActiveTab('MANUAL');
   }
@@ -590,7 +592,8 @@ export function App(): React.JSX.Element {
     liveId={livePresetId} onLive={handleSelectLiveCatalog} liveLoading={liveLoading} liveError={liveError} onFetch={handleFetchLiveSnapshot}
     target={replaceTargetNodeId} onTarget={setReplaceTargetNodeId} candidate={replaceNewNodeId} onCandidate={setReplaceNewNodeId}
     weight={replaceNewWeight} onWeight={setReplaceNewWeight} onRun={handleGenerateThreeOrders}
-    onAdvanced={()=>setGuidedView(false)} onManual={()=>{if(activeTab==='MANUAL')return;if(activeSnapshot)handleCloneCurrentToManual();else setActiveTab('MANUAL');}}
+    onAdvanced={()=>setGuidedView(false)} onManual={()=>{if(activeTab==='MANUAL')return;if(!manualInitialized.current&&activeSnapshot){handleCloneCurrentToManual();return;}manualInitialized.current=true;setActiveTab('MANUAL');const v=manualSnapshot.validators.find(v=>v.nodeId===replaceTargetNodeId&&v.status==='Active')??manualSnapshot.validators.find(v=>v.status==='Active');if(v){setReplaceTargetNodeId(v.nodeId);setReplaceNewWeight(v.weight);}}}
+    onCustomApply={next=>{manualInitialized.current=true;const before=manualSnapshot.validators.find(v=>v.nodeId===replaceTargetNodeId);const after=next.validators.find(v=>v.nodeId===replaceTargetNodeId);setManualSnapshot(next);if(before&&after&&replaceNewWeight===before.weight)setReplaceNewWeight(after.weight);}}
     onDownload={()=>handleDownloadReport('markdown')} onCopy={()=>void handleCopyReport('markdown')} copyFeedback={copyFeedback}
   />;
 

@@ -61,3 +61,17 @@
 
 /* Keep suggested outcomes separate from a user-selected order. */
 .guided-order-help,.guided-custom-help{font-size:.78rem;color:var(--g-muted);margin:0 0 11px;line-height:1.5}.guided-custom-help{margin:9px 0 12px}.guided-best-label{color:var(--g-green);font-size:.69rem;font-weight:650;line-height:1.3;justify-self:start;background:var(--g-green-bg);border-radius:5px;padding:2px 5px}
+
+.guided-custom-editor{display:grid;gap:9px;margin-bottom:12px}
+.guided-custom-editor .guided-custom-help{margin:0}
+.guided-custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guided-custom-grid .guided-field{margin:0}
+.guided-custom-weights{min-width:0;border:1px solid var(--g-line);border-radius:10px;padding:10px 11px;margin:0}
+.guided-custom-weights legend{font-size:.82rem;font-weight:600;padding:0 5px}
+.guided-custom-list{display:grid;gap:6px;max-height:232px;overflow-y:auto;padding:2px}
+.guided-custom-weight{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,104px);align-items:center;gap:9px;margin:0}
+.guided-custom-weight>span{overflow-wrap:anywhere;font-size:.77rem}
+.guided-custom-weight input{min-height:36px;padding:7px 9px}
+.guided-apply-settings{justify-self:start}
+.guided-pending-note{font-size:.74rem;color:var(--g-amber)}
+@media(max-width:390px){.guided-custom-grid{gap:8px}.guided-custom-grid .guided-field>span{font-size:.76rem}}
