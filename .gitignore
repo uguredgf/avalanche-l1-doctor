@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.local
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+REVIEW.md
+*.log
+.DS_Store
+Thumbs.db
+contracts/LICENSE.upstream
+README.local.md
